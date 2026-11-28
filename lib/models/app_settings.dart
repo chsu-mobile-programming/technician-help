@@ -44,27 +44,22 @@ class AppSettings {
     await prefs.setBool(_OnboardingDone, onboardingDone.value);
   }
 
-  static UserRole takeRole1(String role) {
-    switch (role) {
-      case 'teacher':
-        return UserRole.teacher;
-      case 'technician':
-        return UserRole.technician;
-      case 'admin':
-        return UserRole.admin;
-      default:
-        return UserRole.teacher;
-    }
+static UserRole takeRole1(String role) {
+  switch (role) {
+    case 'technician':
+      return UserRole.technician;
+    case 'teacher':
+    default:
+      return UserRole.teacher;
   }
+}
 
-  static String takeRole2(UserRole role) {
-    switch (role) {
-      case UserRole.teacher:
-        return 'teacher';
-      case UserRole.technician:
-        return 'technician';
-      case UserRole.admin:
-        return 'admin';
-    }
+static String takeRole2(UserRole role) {
+  switch (role) {
+    case UserRole.teacher:
+      return 'teacher';
+    case UserRole.technician:
+      return 'technician';
   }
+}
 }

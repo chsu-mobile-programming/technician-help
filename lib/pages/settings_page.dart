@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/user_role.dart';
 import '../models/app_settings.dart';
@@ -20,6 +21,8 @@ class _SettingsPageState extends State<SettingsPage> {
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
 
+  Timer? _saveDebounce;
+
   @override
   void initState() {
     super.initState();
@@ -29,20 +32,32 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void dispose() {
+    _saveDebounce?.cancel();
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
     super.dispose();
   }
 
+  /// Сохраняет имя/фамилию на диск. Вызывается с debounce при вводе.
   Future<void> _saveAccount() async {
-    AppSettings.firstName.value = _firstNameCtrl.text.trim();
-    AppSettings.lastName.value = _lastNameCtrl.text.trim();
-    await AppSettings.save();
+    final firstName = _firstNameCtrl.text.trim();
+    final lastName = _lastNameCtrl.text.trim();
 
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Сохранено')),
-    );
+    // Ничего не сохраняем, если данные не изменились
+    if (firstName == AppSettings.firstName.value &&
+        lastName == AppSettings.lastName.value) {
+      return;
+    }
+
+    AppSettings.firstName.value = firstName;
+    AppSettings.lastName.value = lastName;
+    await AppSettings.save();
+  }
+
+  /// Debounce: откладываем запись, чтобы не писать на диск на каждый символ.
+  void _scheduleSave() {
+    _saveDebounce?.cancel();
+    _saveDebounce = Timer(const Duration(milliseconds: 400), _saveAccount);
   }
 
   Widget _roleTile(UserRole role, String subtitle) {
@@ -84,6 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       border: OutlineInputBorder(),
                     ),
                     textInputAction: TextInputAction.next,
+                    onChanged: (_) => _scheduleSave(),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -93,16 +109,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       border: OutlineInputBorder(),
                     ),
                     textInputAction: TextInputAction.done,
+                    onChanged: (_) => _scheduleSave(),
                     onSubmitted: (_) => _saveAccount(),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: FilledButton.icon(
-                      onPressed: _saveAccount,
-                      icon: const Icon(Icons.save),
-                      label: const Text('Сохранить'),
-                    ),
                   ),
                 ],
               ),
@@ -152,9 +160,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 const Divider(height: 1),
                 _roleTile(UserRole.technician,
                     'Доступ: страница техника и настройки'),
-                const Divider(height: 1),
-                _roleTile(UserRole.admin,
-                    'Доступ: страницы преподавателя, техника и настройки'),
               ],
             ),
           ),

@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 /// Роль пользователя в приложении
 enum UserRole {
   teacher,
-  technician,
-  admin;
+  technician;
 
   /// Читаемое название роли
   String get title {
@@ -13,8 +12,6 @@ enum UserRole {
         return 'Преподаватель';
       case UserRole.technician:
         return 'Техник';
-      case UserRole.admin:
-        return 'Администратор';
     }
   }
 
@@ -25,8 +22,6 @@ enum UserRole {
         return Icons.person;
       case UserRole.technician:
         return Icons.build;
-      case UserRole.admin:
-        return Icons.admin_panel_settings;
     }
   }
 
@@ -37,8 +32,6 @@ enum UserRole {
         return [0, 2];
       case UserRole.technician:
         return [1, 2];
-      case UserRole.admin:
-        return [0, 1, 2];
     }
   }
 }

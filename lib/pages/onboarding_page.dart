@@ -114,8 +114,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   _buildRoleCard(UserRole.teacher),
                   const SizedBox(width: 8),
                   _buildRoleCard(UserRole.technician),
-                  const SizedBox(width: 8),
-                  _buildRoleCard(UserRole.admin),
                 ],
               ),
               const SizedBox(height: 24),

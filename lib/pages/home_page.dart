@@ -47,17 +47,12 @@ class _HomePageState extends State<HomePage> {
         return [allTabs[0], allTabs[2]];
       case UserRole.technician:
         return [allTabs[1], allTabs[2]];
-      case UserRole.admin:
-        return allTabs;
     }
   }
 
   Future<void> _onRoleChanged(UserRole newRole) async {
     AppSettings.role.value = newRole;
     await AppSettings.save();
-
-    // При смене роли сбрасываем индекс на первую доступную вкладку
-    setState(() => _currentIndex = 0);
   }
 
   /// Переход на вкладку настроек (вызывается из TeacherPage)
@@ -76,12 +71,17 @@ class _HomePageState extends State<HomePage> {
       builder: (context, role, _) {
         final tabs = _getTabsForRole(role);
 
-        // Защита от выхода индекса за пределы (например, при смене роли)
-        if (_currentIndex >= tabs.length) {
-          _currentIndex = 0;
-        }
+        // Запоминаем id текущей вкладки ДО пересчёта, чтобы после смены роли
+        // остаться на той же вкладке (например, «Настройки»).
+        final currentTabId =
+            (_currentIndex >= 0 && _currentIndex < tabs.length)
+                ? tabs[_currentIndex].id
+                : tabs.first.id;
 
-        // Формируем страницы для IndexedStack на основе доступных вкладок
+        // Пытаемся найти вкладку с тем же id в новом списке.
+        final restoredIndex = tabs.indexWhere((t) => t.id == currentTabId);
+        _currentIndex = restoredIndex != -1 ? restoredIndex : 0;
+
         final pages = tabs.map((tab) {
           if (tab.id == 0) {
             return TeacherPage(onGoToSettings: () => _goToSettings(role));

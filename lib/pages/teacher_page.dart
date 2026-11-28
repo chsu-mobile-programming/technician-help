@@ -4,6 +4,9 @@ import '../services/call_manager_service.dart';
 import '../services/p2p_service.dart';
 import '../models/call_request.dart';
 import '../models/user_role.dart';
+import '../pages/help_page.dart';
+import '../models/history_call.dart';
+import '../services/history_manager_service.dart';
 
 class TeacherPage extends StatefulWidget {
   const TeacherPage({super.key, this.onGoToSettings});
@@ -37,6 +40,98 @@ class _TeacherPageState extends State<TeacherPage> {
   void dispose() {
     _customReasonCtrl.dispose();
     super.dispose();
+  }
+
+  void _showHistory() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return ValueListenableBuilder<List<HistoryCall>>(
+          valueListenable: HistoryManager.history,
+          builder: (context, historyList, _) {
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'История вызовов',
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      if (historyList.isNotEmpty)
+                        IconButton(
+                          icon: const Icon(Icons.delete_sweep, color: Colors.red),
+                          tooltip: 'Очистить историю',
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (dialogCtx) => AlertDialog(
+                                title: const Text('Очистить историю?'),
+                                content: const Text(
+                                    'Все записи будут безвозвратно удалены.'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogCtx),
+                                    child: const Text('Отмена'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      HistoryManager.clearHistory();
+                                      Navigator.pop(dialogCtx);
+                                    },
+                                    child: const Text('Очистить',
+                                        style: TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: historyList.isEmpty
+                      ? const Center(child: Text('История пуста'))
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: historyList.length,
+                          itemBuilder: (context, index) {
+                            final call = historyList[index];
+                            final completed = call.status == 'Завершен';
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: ListTile(
+                                title: Text(
+                                  'Ауд. ${call.office}',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: Text(
+                                  'Причина: ${call.reason.isEmpty ? "не указана" : call.reason}\n'
+                                  'Время: ${call.time}\n'
+                                  'Статус: ${call.status}',
+                                ),
+                                isThreeLine: true,
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   void _select(int index) {
@@ -120,6 +215,14 @@ class _TeacherPageState extends State<TeacherPage> {
                         IconButton(
                           icon: const Icon(Icons.cancel, color: Colors.red),
                           onPressed: () {
+                            HistoryManager.addToHistory(HistoryCall(
+                              id: call.id,
+                              office: call.office,
+                              time: call.time,
+                              teacherName: call.teacherName,
+                              reason: call.reason,
+                              status: 'Отменен преподавателем',
+                            ));
                             CallManager.removeCall(call.id);
                             P2PService().cancelCall(call.id);
                           },
@@ -349,22 +452,57 @@ class _TeacherPageState extends State<TeacherPage> {
     );
 
     return Scaffold(
-      // Убрали AppBar с верхней надписью
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
-                  child: baseLayout,
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                      child: baseLayout,
+                    ),
+                  ),
                 ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: SafeArea(
+              child: IconButton(
+                icon: const Icon(Icons.help_outline, color: Colors.deepPurple),
+                tooltip: 'Как это работает',
+                onPressed: () => showHelpDialog(context, UserRole.teacher),
               ),
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: SafeArea(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.history, color: Colors.deepPurple),
+                    tooltip: 'История вызовов',
+                    onPressed: _showHistory,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.help_outline, color: Colors.deepPurple),
+                    tooltip: 'Как это работает',
+                    onPressed: () => showHelpDialog(context, UserRole.teacher),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

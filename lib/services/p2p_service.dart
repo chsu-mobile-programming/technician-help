@@ -35,17 +35,28 @@ class P2PService {
         if (callId == null) return;
 
         if (type == 'answer') {
-          // Техник принял вызов
           final answeredBy = msg['from'] as String? ?? 'Техник';
           CallManager.markAsAnswered(callId, answeredBy);
-          // Ретранслируем всем техникам, чтобы они видели, кто взял
           teacher.sendTicket({
             'type': 'status_update',
             'callId': callId,
             'answeredBy': answeredBy,
           });
         } else if (type == 'complete') {
-          // Техник завершил вызов
+          // Техник завершил вызов — сохраняем в историю преподавателя
+          final existing = CallManager.calls.value
+              .where((c) => c.id == callId)
+              .firstOrNull;
+          if (existing != null) {
+            HistoryManager.addToHistory(HistoryCall(
+              id: existing.id,
+              office: existing.office,
+              time: existing.time,
+              teacherName: existing.teacherName,
+              reason: existing.reason,
+              status: 'Завершен',
+            ));
+          }
           CallManager.removeCall(callId);
           teacher.sendTicket({'type': 'cancel', 'callId': callId});
         }

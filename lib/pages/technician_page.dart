@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import '../models/call_request.dart';
 import '../models/history_call.dart';
 import '../services/call_manager_service.dart';
-import '../services/history_manager_service.dart'; // Импорт сервиса истории
+import '../services/history_manager_service.dart';
 import '../services/p2p_service.dart';
 import '../models/app_settings.dart';
 import '../models/user_role.dart';
+import '../pages/help_page.dart';
 
 class TechnicianPage extends StatefulWidget {
   const TechnicianPage({super.key});
@@ -106,7 +107,6 @@ class _TechnicianPageState extends State<TechnicianPage> {
                             return Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               child: ListTile(
-                                leading: const Icon(Icons.check_circle, color: Colors.green),
                                 title: Text('Ауд. ${call.office}', style: const TextStyle(fontWeight: FontWeight.bold)),
                                 subtitle: Text(
                                   '${call.teacherName}\nПричина: ${call.reason.isEmpty ? "не указана" : call.reason}\nВремя: ${call.time} (${call.status})',
@@ -135,6 +135,11 @@ class _TechnicianPageState extends State<TechnicianPage> {
             icon: const Icon(Icons.history),
             tooltip: 'История вызовов',
             onPressed: _showHistory,
+          ),
+          IconButton(
+            icon: const Icon(Icons.help_outline),
+            tooltip: 'Как это работает',
+            onPressed: () => showHelpDialog(context, UserRole.technician),
           ),
         ],
       ),

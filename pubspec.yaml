@@ -31,7 +31,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground_inset: 0
 
 change_app_name:
-  name: "Техник help"
+  name: "Техпомоги"
 
 flutter:
   uses-material-design: true

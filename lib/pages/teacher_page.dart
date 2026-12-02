@@ -386,7 +386,7 @@ class _TeacherPageState extends State<TeacherPage> {
               children: [
                 Text(
                   // Теперь надпись будет корректно меняться
-                  isManuallySelected ? "Аудитория" : "Аудитория по-умолчанию:",
+                  isManuallySelected ? "Аудитория" : "Аудитория по умолчанию:",
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade400),
                 ),
                 const SizedBox(height: 2),

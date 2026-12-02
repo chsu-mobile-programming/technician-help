@@ -18,6 +18,8 @@ class TechnicianPage extends StatefulWidget {
 class _TechnicianPageState extends State<TechnicianPage> {
   int? _expandedIndex;
 
+  final Color primaryPurple = const Color(0xFF624895);
+
   @override
   void initState() {
     super.initState();
@@ -52,72 +54,91 @@ class _TechnicianPageState extends State<TechnicianPage> {
   }
 
   // Окно истории
-  void _showHistory() {
+    void _showHistory() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
         return ValueListenableBuilder<List<HistoryCall>>(
           valueListenable: HistoryManager.history,
           builder: (context, historyList, _) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('История вызовов', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                      if (historyList.isNotEmpty)
-                        IconButton(
-                          icon: const Icon(Icons.delete_sweep, color: Colors.red),
-                          tooltip: 'Очистить историю',
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (dialogCtx) => AlertDialog(
-                                title: const Text('Очистить историю?'),
-                                content: const Text('Все записи будут безвозвратно удалены.'),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Отмена')),
-                                  TextButton(
-                                    onPressed: () {
-                                      HistoryManager.clearHistory();
-                                      Navigator.pop(dialogCtx);
-                                    },
-                                    child: const Text('Очистить', style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'История вызовов', 
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: primaryPurple)
                         ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: historyList.isEmpty
-                      ? const Center(child: Text('История пуста'))
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: historyList.length,
-                          itemBuilder: (context, index) {
-                            final call = historyList[index];
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              child: ListTile(
-                                title: Text('Ауд. ${call.office}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                subtitle: Text(
-                                  '${call.teacherName}\nПричина: ${call.reason.isEmpty ? "не указана" : call.reason}\nВремя: ${call.time} (${call.status})',
+                        if (historyList.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.delete_sweep, color: Colors.red),
+                            tooltip: 'Очистить историю',
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (dialogCtx) => AlertDialog(
+                                  title: const Text('Очистить историю?'),
+                                  content: const Text('Все записи будут безвозвратно удалены.'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Отмена')),
+                                    TextButton(
+                                      onPressed: () {
+                                        HistoryManager.clearHistory();
+                                        Navigator.pop(dialogCtx);
+                                      },
+                                      child: const Text('Очистить', style: TextStyle(color: Colors.red)),
+                                    ),
+                                  ],
                                 ),
-                                isThreeLine: true,
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: Colors.grey.shade300),
+                  Expanded(
+                    child: historyList.isEmpty
+                        ? Center(child: Text('История пуста', style: TextStyle(color: Color(0xFF999999))))
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: historyList.length,
+                            itemBuilder: (context, index) {
+                              final call = historyList[index];
+                              return Card(
+                                color: Colors.white,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                shape: RoundedRectangleBorder(
+                                  side: BorderSide(color: primaryPurple.withOpacity(0.3)),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: ListTile(
+                                  title: Text(
+                                    'Ауд. ${call.office}', 
+                                    style: TextStyle(fontWeight: FontWeight.bold, color: primaryPurple)
+                                  ),
+                                  subtitle: Text(
+                                    '${call.teacherName}\nПричина: ${call.reason.isEmpty ? "не указана" : call.reason}\nВремя: ${call.time} (${call.status})',
+                                    style: TextStyle(color: Colors.grey.shade700),
+                                  ),
+                                  isThreeLine: true,
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -125,20 +146,19 @@ class _TechnicianPageState extends State<TechnicianPage> {
     );
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text('Вызовы'),
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            tooltip: 'История вызовов',
             onPressed: _showHistory,
           ),
           IconButton(
             icon: const Icon(Icons.help_outline),
-            tooltip: 'Как это работает',
             onPressed: () => showHelpDialog(context, UserRole.technician),
           ),
         ],
@@ -147,7 +167,9 @@ class _TechnicianPageState extends State<TechnicianPage> {
         valueListenable: CallManager.calls,
         builder: (context, calls, _) {
           if (calls.isEmpty) {
-            return const Center(child: Text('Нет активных вызовов'));
+            return const Center(
+              child: Text('Нет активных вызовов', style: TextStyle(color: Color(0xFF999999))),
+            );
           }
 
           return ListView.builder(
@@ -166,8 +188,13 @@ class _TechnicianPageState extends State<TechnicianPage> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: call.isAnswered ? (isMine ? Colors.green.shade50 : Colors.grey.shade200) : Colors.white,
-                    border: Border.all(color: call.isAnswered ? (isMine ? Colors.green : Colors.grey) : Colors.black, width: 1.5),
+                    color: Colors.white,
+                    border: Border.all(
+                      color: call.isAnswered 
+                          ? (isMine ? primaryPurple : Colors.grey.shade400) 
+                          : primaryPurple, 
+                      width: 1.5,
+                    ),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
@@ -179,8 +206,12 @@ class _TechnicianPageState extends State<TechnicianPage> {
                           Text(
                             call.office,
                             style: TextStyle(
-                              fontSize: 48, fontWeight: FontWeight.bold, height: 1,
-                              color: call.isAnswered ? (isMine ? Colors.green.shade900 : Colors.grey.shade700) : Colors.black,
+                              fontSize: 48, 
+                              fontWeight: FontWeight.bold, 
+                              height: 1,
+                              color: call.isAnswered 
+                                  ? (isMine ? primaryPurple : Colors.grey.shade700) 
+                                  : primaryPurple,
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -189,20 +220,33 @@ class _TechnicianPageState extends State<TechnicianPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(call.time, style: const TextStyle(fontSize: 18)),
-                                Text('Преподаватель:', style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                                Text(
+                                  call.time, 
+                                  style: TextStyle(fontSize: 18, color: primaryPurple),
+                                ),
+                                Text(
+                                  'Преподаватель:', 
+                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                                ),
                                 Text(
                                   call.shortTeacherName,
-                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
                                   overflow: TextOverflow.ellipsis, maxLines: 1,
                                 ),
                                 if (call.isAnswered)
-                                  Text('Взял: ${call.answeredBy}', style: TextStyle(fontSize: 13, color: isMine ? Colors.green : Colors.grey.shade700, fontWeight: FontWeight.bold)),
+                                  Text(
+                                    'Взял: ${call.answeredBy}', 
+                                    style: TextStyle(
+                                      fontSize: 13, 
+                                      color: isMine ? primaryPurple : Colors.grey.shade700, 
+                                      fontWeight: FontWeight.bold
+                                    ),
+                                  ),
                                 if (call.reason.trim().isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Text(
                                     'Причина: ${call.reason}',
-                                    style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                                    style: TextStyle(fontSize: 13, color: primaryPurple),
                                     overflow: TextOverflow.ellipsis, maxLines: 1,
                                   ),
                                 ],
@@ -217,14 +261,14 @@ class _TechnicianPageState extends State<TechnicianPage> {
                                 width: 80, height: 60,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: call.isAnswered ? Colors.green : Colors.white,
-                                  border: Border.all(color: Colors.black, width: 1.5),
+                                  color: call.isAnswered ? primaryPurple : Colors.white,
+                                  border: Border.all(color: primaryPurple, width: 1.5),
                                   borderRadius: BorderRadius.circular(30),
                                 ),
                                 child: Icon(
                                   call.isAnswered ? Icons.done_all : Icons.check,
                                   size: 32, 
-                                  color: call.isAnswered ? Colors.white : Colors.black,
+                                  color: call.isAnswered ? Colors.white : primaryPurple,
                                 ),
                               ),
                             ),
@@ -232,7 +276,7 @@ class _TechnicianPageState extends State<TechnicianPage> {
                       ),
                       if (isExpanded) ...[
                         const SizedBox(height: 12),
-                        const Divider(height: 1),
+                        Divider(height: 1, color: primaryPurple.withOpacity(0.2)),
                         const SizedBox(height: 12),
                         _infoRow('Аудитория', call.office),
                         const SizedBox(height: 6),
@@ -261,10 +305,13 @@ class _TechnicianPageState extends State<TechnicianPage> {
       children: [
         SizedBox(
           width: 130,
-          child: Text('$label:', style: TextStyle(fontSize: 14, color: Colors.grey.shade700)),
+          child: Text('$label:', style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
         ),
         Expanded(
-          child: Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          child: Text(
+            value, 
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primaryPurple),
+          ),
         ),
       ],
     );

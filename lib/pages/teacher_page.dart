@@ -23,7 +23,7 @@ class _TeacherPageState extends State<TeacherPage> {
 
   static const List<String> _commonReasons = [
     'Проектор не работает', 'Нет интернета', 'Не работает компьютер',
-    'Проблема со звуком', 'Не работает доска', 'Другое',
+    'Проблема со звуком', 'Не работает доска',
   ];
 
   String? _selectedReason;
@@ -33,6 +33,10 @@ class _TeacherPageState extends State<TeacherPage> {
   void initState() {
     super.initState();
     _customReasonCtrl = TextEditingController();
+  
+    _selectedOffice = ''; 
+    _selected = -1;
+    
     P2PService().initForRole(UserRole.teacher);
   }
 
@@ -40,98 +44,6 @@ class _TeacherPageState extends State<TeacherPage> {
   void dispose() {
     _customReasonCtrl.dispose();
     super.dispose();
-  }
-
-  void _showHistory() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return ValueListenableBuilder<List<HistoryCall>>(
-          valueListenable: HistoryManager.history,
-          builder: (context, historyList, _) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'История вызовов',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      if (historyList.isNotEmpty)
-                        IconButton(
-                          icon: const Icon(Icons.delete_sweep, color: Colors.red),
-                          tooltip: 'Очистить историю',
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (dialogCtx) => AlertDialog(
-                                title: const Text('Очистить историю?'),
-                                content: const Text(
-                                    'Все записи будут безвозвратно удалены.'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(dialogCtx),
-                                    child: const Text('Отмена'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      HistoryManager.clearHistory();
-                                      Navigator.pop(dialogCtx);
-                                    },
-                                    child: const Text('Очистить',
-                                        style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: historyList.isEmpty
-                      ? const Center(child: Text('История пуста'))
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: historyList.length,
-                          itemBuilder: (context, index) {
-                            final call = historyList[index];
-                            final completed = call.status == 'Завершен';
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              child: ListTile(
-                                title: Text(
-                                  'Ауд. ${call.office}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                subtitle: Text(
-                                  'Причина: ${call.reason.isEmpty ? "не указана" : call.reason}\n'
-                                  'Время: ${call.time}\n'
-                                  'Статус: ${call.status}',
-                                ),
-                                isThreeLine: true,
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
 
   void _select(int index) {
@@ -154,7 +66,10 @@ class _TeacherPageState extends State<TeacherPage> {
       if (mounted) setState(() => _selectedCallButton = 0);
     });
 
-    final office = _selectedOffice;
+    final office = _selectedOffice.isNotEmpty 
+        ? _selectedOffice 
+        : AppSettings.defaultOffice.value;
+        
     final teacherName = '${AppSettings.lastName.value} ${AppSettings.firstName.value}'.trim();
     final reason = _reasonText;
     final callId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -165,6 +80,21 @@ class _TeacherPageState extends State<TeacherPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Вызов из ауд. $office отправлен')),
+      );
+    } else {
+      // Если вызов не отправился, показываем ошибку
+      String errorMsg = 'Не удалось отправить вызов. ';
+      if (teacherName.isEmpty) {
+        errorMsg += 'Укажите ваше имя в настройках.';
+      } else if (office.isEmpty) {
+        errorMsg += 'Выберите аудиторию.';
+      }
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -180,7 +110,7 @@ class _TeacherPageState extends State<TeacherPage> {
             if (calls.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(child: Text('Нет активных вызовов')),
+                child: Center(child: Text('Нет активных вызовов', style: TextStyle(color: Color(0xFF999999)))),
               );
             }
             return ListView.builder(
@@ -239,6 +169,105 @@ class _TeacherPageState extends State<TeacherPage> {
     );
   }
 
+   void _showHistory() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return ValueListenableBuilder<List<HistoryCall>>(
+          valueListenable: HistoryManager.history,
+          builder: (context, historyList, _) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'История вызовов',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFF624895)),
+                        ),
+                        if (historyList.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.delete_sweep, color: Colors.red),
+                            tooltip: 'Очистить историю',
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (dialogCtx) => AlertDialog(
+                                  title: const Text('Очистить историю?'),
+                                  content: const Text('Все записи будут безвозвратно удалены.'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(dialogCtx),
+                                      child: const Text('Отмена'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        HistoryManager.clearHistory();
+                                        Navigator.pop(dialogCtx);
+                                      },
+                                      child: const Text('Очистить', style: TextStyle(color: Colors.red)),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: Colors.grey.shade300),
+                  Expanded(
+                    child: historyList.isEmpty
+                        ? const Center(child: Text('История пуста', style: TextStyle(color: Color(0xFF999999))))
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: historyList.length,
+                            itemBuilder: (context, index) {
+                              final call = historyList[index];
+                              return Card(
+                                color: Colors.white,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                shape: RoundedRectangleBorder(
+                                  side: BorderSide(color: const Color(0xFF624895).withOpacity(0.3)), 
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: ListTile(
+                                  title: Text(
+                                    'Ауд. ${call.office}',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF624895)),
+                                  ),
+                                  subtitle: Text(
+                                    'Причина: ${call.reason.isEmpty ? "не указана" : call.reason}\n'
+                                    'Время: ${call.time}\n'
+                                    'Статус: ${call.status}',
+                                    style: TextStyle(color: Colors.grey.shade700),
+                                  ),
+                                  isThreeLine: true,
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildToggleButton(int index) {
     final bool isSelected = _selected == index;
     return GestureDetector(
@@ -248,92 +277,88 @@ class _TeacherPageState extends State<TeacherPage> {
         width: 50, height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? Colors.deepPurple : Colors.white,
-          border: Border.all(color: Colors.deepPurple, width: 1.5),
+          color: isSelected ? const Color(0xFF624895) : Colors.transparent,
+          border: Border.all(
+            color: isSelected ? const Color(0xFF624895) : const Color(0xFF624895).withOpacity(0.7),
+            width: 2,
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           AppSettings.offices[index],
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : Colors.deepPurple,
+            color: isSelected ? Colors.white : const Color(0xFF624895),
           ),
         ),
       ),
     );
   }
 
-
-  Widget _buildToggleButtonDisable(int index) {
-    final bool isSelected = _selected == index;
-    return GestureDetector(
-      onTap: null, // отключаем нажатие — кнопка недоступна
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        width: 50, height: 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.grey.shade400 : Colors.grey.shade200,
-          border: Border.all(color: Colors.grey.shade400, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          AppSettings.offices[index],
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : Colors.grey.shade600,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildToggleButtonDisable(int index) {
+  //   return GestureDetector(
+  //     onTap: null,
+  //     child: Container(
+  //       width: 50, height: 40,
+  //       alignment: Alignment.center,
+  //       decoration: BoxDecoration(
+  //         color: Colors.grey.shade100,
+  //         border: Border.all(color: Colors.grey.shade300, width: 1.2),
+  //         borderRadius: BorderRadius.circular(8),
+  //       ),
+  //       child: Text(
+  //         AppSettings.offices[index],
+  //         style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildCallButton() {
     final bool isSelected = _selectedCallButton == 1;
     return GestureDetector(
       onTap: _call,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+        duration: const Duration(milliseconds: 50),
         width: 150, height: 150,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? Colors.deepPurple : Colors.white,
-          border: Border.all(color: Colors.deepPurple, width: 2.5),
+          color: isSelected ? Colors.white : const Color(0xFF624895),
+          border: isSelected ? Border.all(color: const Color(0xFF624895), width: 2) : null,
           borderRadius: BorderRadius.circular(25),
         ),
         child: Text(
-          "Быстрый вызов",
+          "Вызов",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24, fontWeight: FontWeight.bold,
-            color: isSelected ? Colors.white : Colors.deepPurple,
+            fontSize: 24,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? const Color(0xFF624895) : Colors.white,
           ),
         ),
       ),
     );
   }
 
-  // Кнопка для открытия списка вызовов
   Widget _buildCallsListButton() {
     return GestureDetector(
       onTap: _showActiveCalls,
       child: Container(
         width: 150,
-        height: 50,
+        height: 45,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: Colors.deepPurple, width: 2.5),
-          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: Colors.grey.shade300, width: 1.2),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: const Text(
           "Мои вызовы",
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.deepPurple,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
           ),
         ),
       ),
@@ -344,22 +369,36 @@ class _TeacherPageState extends State<TeacherPage> {
     return ValueListenableBuilder<String>(
       valueListenable: AppSettings.defaultOffice,
       builder: (context, defaultOffice, _) {
-        final displayText = _selectedOffice.isNotEmpty ? _selectedOffice : defaultOffice;
+        // Проверяем, что _selectedOffice не пустой и реально существует в списке аудиторий
+        final bool isManuallySelected = _selectedOffice.isNotEmpty && AppSettings.offices.contains(_selectedOffice);
+        final displayText = isManuallySelected ? _selectedOffice : defaultOffice;
+        
         return GestureDetector(
           onTap: () => widget.onGoToSettings?.call(),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 100),
-            width: 150, height: 100,
-            alignment: Alignment.lerp(Alignment.topCenter, null, 0.4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: Colors.deepPurple, width: 2.5),
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: Text(
-              "Аудитория: $displayText",
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: Colors.deepPurple),
+          child: Container(
+            width: 250, 
+            height: 90,
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            alignment: Alignment.bottomLeft,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  // Теперь надпись будет корректно меняться
+                  isManuallySelected ? "Аудитория" : "Аудитория по-умолчанию:",
+                  style: TextStyle(fontSize: 16, color: Colors.grey.shade400),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  displayText,
+                  style: const TextStyle(
+                    fontSize: 28, 
+                    color: Color(0xFF624895),
+                    fontWeight: FontWeight.w500
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -367,52 +406,62 @@ class _TeacherPageState extends State<TeacherPage> {
     );
   }
 
-  Widget _buildReasonDropdown() {
+     Widget _buildCombinedReasonField() {
     return Container(
-      width: 150,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      width: 330,
+      height: 50,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.deepPurple, width: 2.0),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300, width: 1.0),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _selectedReason,
-          isExpanded: true,
-          hint: const Text('Причина', style: TextStyle(fontSize: 14, color: Colors.deepPurple)),
-          icon: const Icon(Icons.arrow_drop_down, color: Colors.deepPurple),
-          style: const TextStyle(fontSize: 14, color: Colors.deepPurple),
-          items: _commonReasons.map((r) => DropdownMenuItem<String>(
-            value: r, child: Text(r, overflow: TextOverflow.ellipsis),
-          )).toList(),
-          onChanged: (value) => setState(() => _selectedReason = value),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCustomReasonField() {
-    return SizedBox(
-      width: 150,
-      child: TextField(
-        controller: _customReasonCtrl,
-        maxLines: 1,
-        style: const TextStyle(fontSize: 14, color: Colors.deepPurple),
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: 'Своя причина',
-          hintStyle: TextStyle(fontSize: 13, color: Colors.deepPurple.shade200),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          enabledBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: Colors.deepPurple, width: 2.0),
-            borderRadius: BorderRadius.circular(12),
+      child: Row(
+        children: [
+          // Левая часть: поле ввода
+          Expanded(
+            child: TextField(
+              controller: _customReasonCtrl,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 14, color: Colors.black87),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Выберите или введите причину',
+                hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+              ),
+              onChanged: (text) {
+                if (_selectedReason != null && text != _selectedReason) {
+                  setState(() {
+                    _selectedReason = null;
+                  });
+                }
+              },
+            ),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: Colors.deepPurple, width: 2.5),
-            borderRadius: BorderRadius.circular(12),
+          
+          // Правая часть: иконка выпадающего списка
+          PopupMenuButton<String>(
+            icon: Icon(Icons.arrow_drop_down, color: Colors.grey.shade400),
+            tooltip: 'Выбрать из списка',
+            onSelected: (value) {
+              setState(() {
+                _selectedReason = value;
+                _customReasonCtrl.text = value;
+              });
+            },
+            itemBuilder: (BuildContext context) {
+              return _commonReasons.map((String reason) {
+                return PopupMenuItem<String>(
+                  value: reason,
+                  child: Text(reason),
+                );
+              }).toList();
+            },
           ),
-        ),
+        ],
       ),
     );
   }
@@ -420,38 +469,46 @@ class _TeacherPageState extends State<TeacherPage> {
   @override
   Widget build(BuildContext context) {
     List<Widget> stack = [];
-    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 40 + 40, left: 10 + 70.0 * i, child: _buildToggleButton(4 - i)));
-    for (int i = 0; i < 10; i++) stack.add(Positioned(top: 100 + 40 + 55.0 * i, left: 290, child: _buildToggleButton(6 + i)));
-
-
-    // Оставить все кабинеты доступными
-    //for (int i = 0; i < 9; i++) stack.add(Positioned(top: 155 + 55.0 * i, left: 220, child: _buildToggleButton(24 - i)));
-
-    // Оставить все кабинеты, некотоые заблокированы
-    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 375 + 40 + 55.0 * i, left: 220, child: _buildToggleButtonDisable(20 - i)));
-    for (int i = 0; i < 4; i++) stack.add(Positioned(top: 155 + 40 + 55.0 * i, left: 220, child: _buildToggleButton(24 - i)));
-
-    // Оставить только нужные кабинеты
-    //stack.add(Positioned(top: 155, left: 220, child: _buildToggleButton(19)));
-    //stack.add(Positioned(top: 155 + 75, left: 220, child: _buildToggleButton(18)));
-    //stack.add(Positioned(top: 155 + 140, left: 220, child: _buildToggleButton(17)));
-    //stack.add(Positioned(top: 155 + 220, left: 220, child: _buildToggleButton(16)));
     
-    stack.add(Positioned(top: 100 + 40, left: 150, child: _buildToggleButton(5)));
-    stack.add(Positioned(top: 430, left: 10, child: _buildOfficeButton("")));
-    stack.add(Positioned(top: 200, left: 10, child: _buildReasonDropdown()));
-    stack.add(Positioned(top: 285, left: 10, child: _buildCustomReasonField()));
-    stack.add(Positioned(top: 480, left: 10, child: _buildCallButton()));
+    // 1. ВЕРХНИЙ РЯД - 201-205 штук
+    for (int i = 0; i < 5; i++) {
+      stack.add(Positioned(top: 50, left: 10 + 65.0 * i, child: _buildToggleButton(4 - i)));
+    }
     
-    // Добавляем кнопку "Мои вызовы" под кнопкой быстрого вызова (отступ 15 пикселей)
-    stack.add(Positioned(top: 645, left: 10, child: _buildCallsListButton()));
+    // 2. СРЕДНИЙ БЛОК - 212 по центру
+    stack.add(Positioned(top: 100, left: 140, child: _buildToggleButton(5)));
+    
+    // 3. ЛЕВАЯ ЧАСТЬ (Аудитория по умолчанию)
+    stack.add(Positioned(top: 340, left: 10, child: _buildOfficeButton("")));
+    
+    // 4. ПРАВЫЙ СТОЛБЕЦ - 213-221
+    for (int i = 0; i < 10; i++) {
+      stack.add(Positioned(top: 100 + 50.0 * i, left: 270, child: _buildToggleButton(6 + i)));
+    }
+
+    // 5. ЦЕНТРАЛЬНЫЙ БЛОК - 227-230
+    for (int i = 0; i < 4; i++) {
+      stack.add(Positioned(top: 150 + 50.0 * i, left: 205, child: _buildToggleButton(24 - i)));
+    }
+    
+    // 6. ЦЕНТРАЛЬНЫЙ БЛОК - 222-226 (заблокированные)
+    //for (int i = 0; i < 5; i++) {
+      //stack.add(Positioned(top: 350 + 50.0 * i, left: 205, child: _buildToggleButtonDisable(20 - i)));
+    //}
+
+    // 7. КНОПКА ВЫЗОВ
+    stack.add(Positioned(top: 430, left: 10, child: _buildCallButton()));
+
+   // 8. ПОЛЕ ВВОДА И ВЫБОРА ПРИЧИНЫ
+    stack.add(Positioned(top: 650, left: 10, child: _buildCombinedReasonField()));
 
     Container baseLayout = Container(
-      width: 350, height: 740, color: Colors.transparent,
+      width: 340, height: 740, color: Colors.transparent,
       child: Stack(children: stack),
     );
 
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
           Padding(
@@ -470,31 +527,29 @@ class _TeacherPageState extends State<TeacherPage> {
               ],
             ),
           ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: SafeArea(
-              child: IconButton(
-                icon: const Icon(Icons.help_outline, color: Colors.deepPurple),
-                tooltip: 'Как это работает',
-                onPressed: () => showHelpDialog(context, UserRole.teacher),
-              ),
-            ),
-          ),
-          Positioned(
+          // Кнопки в правом верхнем углу
+         Positioned(
             top: 8,
             right: 8,
             child: SafeArea(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Новая кнопка "Мои вызовы"
                   IconButton(
-                    icon: const Icon(Icons.history, color: Colors.deepPurple),
+                    icon: const Icon(Icons.assignment, color: Color(0xFF624895)),
+                    tooltip: 'Мои вызовы',
+                    onPressed: _showActiveCalls,
+                  ),
+                  // Кнопка "История"
+                  IconButton(
+                    icon: const Icon(Icons.history, color: Color(0xFF624895)),
                     tooltip: 'История вызовов',
                     onPressed: _showHistory,
                   ),
+                  // Кнопка "Помощь"
                   IconButton(
-                    icon: const Icon(Icons.help_outline, color: Colors.deepPurple),
+                    icon: const Icon(Icons.help_outline, color: Color(0xFF624895)),
                     tooltip: 'Как это работает',
                     onPressed: () => showHelpDialog(context, UserRole.teacher),
                   ),

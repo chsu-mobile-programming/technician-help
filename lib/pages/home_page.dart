@@ -38,7 +38,7 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.settings,
         selectedIcon: Icons.settings,
         label: 'Настройки',
-        page: null, // Создается отдельно, так как требует параметров
+        page: null,
       ),
     ];
 
@@ -64,21 +64,18 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<UserRole>(
       valueListenable: AppSettings.role,
       builder: (context, role, _) {
         final tabs = _getTabsForRole(role);
 
-        // Запоминаем id текущей вкладки ДО пересчёта, чтобы после смены роли
-        // остаться на той же вкладке (например, «Настройки»).
         final currentTabId =
             (_currentIndex >= 0 && _currentIndex < tabs.length)
                 ? tabs[_currentIndex].id
                 : tabs.first.id;
 
-        // Пытаемся найти вкладку с тем же id в новом списке.
         final restoredIndex = tabs.indexWhere((t) => t.id == currentTabId);
         _currentIndex = restoredIndex != -1 ? restoredIndex : 0;
 
@@ -102,10 +99,13 @@ class _HomePageState extends State<HomePage> {
             onDestinationSelected: (index) {
               setState(() => _currentIndex = index);
             },
+            backgroundColor: const Color(0xFF624895), 
+            indicatorColor: Colors.white, 
+            height: 70,
             destinations: tabs.map((tab) {
               return NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.selectedIcon),
+                icon: Icon(tab.icon, color: Colors.white), 
+                selectedIcon: Icon(tab.selectedIcon, color: const Color(0xFF624895)), 
                 label: tab.label,
               );
             }).toList(),

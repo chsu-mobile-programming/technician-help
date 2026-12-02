@@ -102,13 +102,21 @@ class _HelpDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color primaryPurple = const Color(0xFF624895);
     final roleTitle = role == UserRole.teacher ? 'Преподавателя' : 'Техника';
+    
     return AlertDialog(
+      backgroundColor: Colors.white,
       title: Row(
         children: [
-          const Icon(Icons.help_outline),
+          Icon(Icons.help_outline, color: primaryPurple),
           const SizedBox(width: 8),
-          Expanded(child: Text('Помощь: страница $roleTitle')),
+          Expanded(
+            child: Text(
+              'Помощь: страница $roleTitle',
+              style: TextStyle(color: primaryPurple),
+            ),
+          ),
         ],
       ),
       content: SizedBox(
@@ -120,14 +128,15 @@ class _HelpDialog extends StatelessWidget {
               for (final section in _sections) ...[
                 Row(
                   children: [
-                    Icon(section.icon, size: 20, color: Colors.deepPurple),
+                    Icon(section.icon, size: 20, color: primaryPurple),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         section.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: primaryPurple,
                         ),
                       ),
                     ),
@@ -140,8 +149,13 @@ class _HelpDialog extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('•  '),
-                        Expanded(child: Text(item)),
+                        Text('•  ', style: TextStyle(color: primaryPurple)),
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: TextStyle(color: Colors.grey.shade800),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -154,7 +168,7 @@ class _HelpDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Понятно'),
+          child: Text('Понятно', style: TextStyle(color: primaryPurple)),
         ),
       ],
     );

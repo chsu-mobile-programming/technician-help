@@ -23,6 +23,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Timer? _saveDebounce;
 
+  final Color primaryPurple = const Color(0xFF624895);
+  final Color lightGrey = Colors.grey.shade500; 
+
   @override
   void initState() {
     super.initState();
@@ -64,39 +67,63 @@ class _SettingsPageState extends State<SettingsPage> {
     return RadioListTile<UserRole>(
       value: role,
       groupValue: widget.role,
+      activeColor: primaryPurple,
       onChanged: (value) {
         if (value != null && value != widget.role) {
           widget.onRoleChanged(value);
         }
       },
-      title: Text(role.title),
-      subtitle: Text(subtitle),
-      secondary: Icon(role.icon),
+      title: Text(
+        role.title, 
+        style: TextStyle(color: primaryPurple, fontWeight: FontWeight.w500) 
+      ),
+      subtitle: Text(
+        subtitle, 
+        style: TextStyle(color: lightGrey) 
+      ),
+      secondary: Icon(role.icon, color: primaryPurple),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Настройки')),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text('Настройки'), 
+        foregroundColor: primaryPurple,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             'Аккаунт',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
           ),
           const SizedBox(height: 8),
           Card(
+            color: Colors.white,
+            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   TextField(
                     controller: _lastNameCtrl,
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: primaryPurple),
+                    decoration: InputDecoration(
                       labelText: 'Фамилия',
-                      border: OutlineInputBorder(),
+                      labelStyle: TextStyle(color: primaryPurple),
+                      floatingLabelStyle: TextStyle(color: primaryPurple),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: primaryPurple),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: lightGrey),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: primaryPurple, width: 2),
+                      ),
                     ),
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => _scheduleSave(),
@@ -104,9 +131,20 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _firstNameCtrl,
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: primaryPurple),
+                    decoration: InputDecoration(
                       labelText: 'Имя',
-                      border: OutlineInputBorder(),
+                      labelStyle: TextStyle(color: primaryPurple),
+                      floatingLabelStyle: TextStyle(color: primaryPurple),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: primaryPurple),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: lightGrey),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: primaryPurple, width: 2),
+                      ),
                     ),
                     textInputAction: TextInputAction.done,
                     onChanged: (_) => _scheduleSave(),
@@ -119,22 +157,31 @@ class _SettingsPageState extends State<SettingsPage> {
 
           const SizedBox(height: 24),
 
-          const Text(
+          Text(
             'Аудитория по умолчанию',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
           ),
           const SizedBox(height: 8),
           Card(
+            color: Colors.white,
+            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: DropdownButtonFormField<String>(
                 value: AppSettings.defaultOffice.value,
-                decoration: const InputDecoration(
+                style: TextStyle(color: primaryPurple),
+                icon: Icon(Icons.arrow_drop_down, color: primaryPurple),
+                decoration: InputDecoration(
                   labelText: 'Аудитория',
+                  labelStyle: TextStyle(color: primaryPurple),
+                  floatingLabelStyle: TextStyle(color: primaryPurple),
                   border: InputBorder.none,
                 ),
                 items: AppSettings.offices
-                    .map((o) => DropdownMenuItem(value: o, child: Text(o)))
+                    .map((o) => DropdownMenuItem(
+                          value: o, 
+                          child: Text(o, style: TextStyle(color: primaryPurple))
+                        ))
                     .toList(),
                 onChanged: (value) async {
                   if (value == null) return;
@@ -147,17 +194,19 @@ class _SettingsPageState extends State<SettingsPage> {
 
           const SizedBox(height: 24),
 
-          const Text(
+          Text(
             'Роль',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
           ),
           const SizedBox(height: 8),
           Card(
+            color: Colors.white,
+            elevation: 2,
             child: Column(
               children: [
                 _roleTile(UserRole.teacher,
                     'Доступ: страница преподавателя и настройки'),
-                const Divider(height: 1),
+                Divider(height: 1, color: lightGrey),
                 _roleTile(UserRole.technician,
                     'Доступ: страница техника и настройки'),
               ],

@@ -54,8 +54,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           decoration: BoxDecoration(
-            color: selected ? Colors.deepPurple : Colors.white,
-            border: Border.all(color: Colors.deepPurple, width: 2),
+            color: selected ? const Color(0xFF624895) : Colors.white,
+            border: Border.all(color: const Color(0xFF624895), width: 2),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -64,7 +64,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               Icon(
                 role.icon,
                 size: 32,
-                color: selected ? Colors.white : Colors.deepPurple,
+                color: selected ? Colors.white : const Color(0xFF624895),
               ),
               const SizedBox(height: 8),
               Text(
@@ -73,7 +73,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: selected ? Colors.white : Colors.deepPurple,
+                  color: selected ? Colors.white : const Color(0xFF624895),
                 ),
               ),
             ],
@@ -86,6 +86,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(title: const Text('Настройка приложения')),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -420,16 +420,16 @@ class _TeacherPageState extends State<TeacherPage> {
   @override
   Widget build(BuildContext context) {
     List<Widget> stack = [];
-    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 40, left: 10 + 70.0 * i, child: _buildToggleButton(4 - i)));
-    for (int i = 0; i < 10; i++) stack.add(Positioned(top: 100 + 55.0 * i, left: 290, child: _buildToggleButton(6 + i)));
+    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 40 + 40, left: 10 + 70.0 * i, child: _buildToggleButton(4 - i)));
+    for (int i = 0; i < 10; i++) stack.add(Positioned(top: 100 + 40 + 55.0 * i, left: 290, child: _buildToggleButton(6 + i)));
 
 
     // Оставить все кабинеты доступными
     //for (int i = 0; i < 9; i++) stack.add(Positioned(top: 155 + 55.0 * i, left: 220, child: _buildToggleButton(24 - i)));
 
     // Оставить все кабинеты, некотоые заблокированы
-    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 375 + 55.0 * i, left: 220, child: _buildToggleButtonDisable(20 - i)));
-    for (int i = 0; i < 4; i++) stack.add(Positioned(top: 155 + 55.0 * i, left: 220, child: _buildToggleButton(24 - i)));
+    for (int i = 0; i < 5; i++) stack.add(Positioned(top: 375 + 40 + 55.0 * i, left: 220, child: _buildToggleButtonDisable(20 - i)));
+    for (int i = 0; i < 4; i++) stack.add(Positioned(top: 155 + 40 + 55.0 * i, left: 220, child: _buildToggleButton(24 - i)));
 
     // Оставить только нужные кабинеты
     //stack.add(Positioned(top: 155, left: 220, child: _buildToggleButton(19)));
@@ -437,7 +437,7 @@ class _TeacherPageState extends State<TeacherPage> {
     //stack.add(Positioned(top: 155 + 140, left: 220, child: _buildToggleButton(17)));
     //stack.add(Positioned(top: 155 + 220, left: 220, child: _buildToggleButton(16)));
     
-    stack.add(Positioned(top: 100, left: 150, child: _buildToggleButton(5)));
+    stack.add(Positioned(top: 100 + 40, left: 150, child: _buildToggleButton(5)));
     stack.add(Positioned(top: 430, left: 10, child: _buildOfficeButton("")));
     stack.add(Positioned(top: 200, left: 10, child: _buildReasonDropdown()));
     stack.add(Positioned(top: 285, left: 10, child: _buildCustomReasonField()));

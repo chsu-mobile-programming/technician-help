@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/user_role.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 
 class SettingsPage extends StatefulWidget {
   SettingsPage({

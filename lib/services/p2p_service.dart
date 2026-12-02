@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'client.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 import 'call_manager_service.dart';
 import '../models/user_role.dart';
 import '../models/history_call.dart';

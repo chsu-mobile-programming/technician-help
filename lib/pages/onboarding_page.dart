@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/user_role.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key, required this.onComplete});

@@ -4,7 +4,7 @@ import '../models/history_call.dart';
 import '../services/call_manager_service.dart';
 import '../services/history_manager_service.dart';
 import '../services/p2p_service.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 import '../models/user_role.dart';
 import '../pages/help_page.dart';
 

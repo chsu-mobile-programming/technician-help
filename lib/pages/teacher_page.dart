@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 import '../services/call_manager_service.dart';
 import '../services/p2p_service.dart';
 import '../models/call_request.dart';
@@ -341,29 +341,29 @@ class _TeacherPageState extends State<TeacherPage> {
     );
   }
 
-  Widget _buildCallsListButton() {
-    return GestureDetector(
-      onTap: _showActiveCalls,
-      child: Container(
-        width: 150,
-        height: 45,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: Colors.grey.shade300, width: 1.2),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: const Text(
-          "Мои вызовы",
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black54,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildCallsListButton() {
+  //   return GestureDetector(
+  //     onTap: _showActiveCalls,
+  //     child: Container(
+  //       width: 150,
+  //       height: 45,
+  //       alignment: Alignment.center,
+  //       decoration: BoxDecoration(
+  //         color: Colors.white,
+  //         border: Border.all(color: Colors.grey.shade300, width: 1.2),
+  //         borderRadius: BorderRadius.circular(10),
+  //       ),
+  //       child: const Text(
+  //         "Мои вызовы",
+  //         style: TextStyle(
+  //           fontSize: 14,
+  //           fontWeight: FontWeight.w500,
+  //           color: Colors.black54,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildOfficeButton(String defaultText) {
     return ValueListenableBuilder<String>(

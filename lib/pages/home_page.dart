@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/user_role.dart';
-import '../models/app_settings.dart';
+import '../data/app_settings.dart';
 import 'teacher_page.dart';
 import 'technician_page.dart';
 import 'settings_page.dart';

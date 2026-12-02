@@ -385,7 +385,6 @@ class _TeacherPageState extends State<TeacherPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  // Теперь надпись будет корректно меняться
                   isManuallySelected ? "Аудитория" : "Аудитория по умолчанию:",
                   style: TextStyle(fontSize: 16, color: Colors.grey.shade400),
                 ),

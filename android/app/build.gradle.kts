@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -34,6 +36,22 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val copyApks = tasks.register<Copy>("copy${variantName}RenamedApks") {
+            from(variant.artifacts.get(SingleArtifact.APK))
+            include("*.apk")
+            into(layout.buildDirectory.dir("outputs/flutter-apk"))
+            rename { it.replace("app-", "tehPomogi-") }
+            rename { it.replace("-release", "") }
+        }
+        tasks.matching { it.name == "assemble$variantName" }.configureEach {
+            dependsOn(copyApks)
         }
     }
 }

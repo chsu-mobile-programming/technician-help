@@ -471,23 +471,23 @@ class _TeacherPageState extends State<TeacherPage> {
     
     // 1. ВЕРХНИЙ РЯД - 201-205 штук
     for (int i = 0; i < 5; i++) {
-      stack.add(Positioned(top: 50, left: 10 + 65.0 * i, child: _buildToggleButton(4 - i)));
+      stack.add(Positioned(top: 60, left: 10 + 65.0 * i, child: _buildToggleButton(4 - i)));
     }
     
     // 2. СРЕДНИЙ БЛОК - 212 по центру
-    stack.add(Positioned(top: 100, left: 140, child: _buildToggleButton(5)));
+    stack.add(Positioned(top: 110, left: 140, child: _buildToggleButton(5)));
     
     // 3. ЛЕВАЯ ЧАСТЬ (Аудитория по умолчанию)
-    stack.add(Positioned(top: 340, left: 10, child: _buildOfficeButton("")));
+    stack.add(Positioned(top: 350, left: 10, child: _buildOfficeButton("")));
     
     // 4. ПРАВЫЙ СТОЛБЕЦ - 213-221
     for (int i = 0; i < 10; i++) {
-      stack.add(Positioned(top: 100 + 50.0 * i, left: 270, child: _buildToggleButton(6 + i)));
+      stack.add(Positioned(top: 110 + 50.0 * i, left: 270, child: _buildToggleButton(6 + i)));
     }
 
     // 5. ЦЕНТРАЛЬНЫЙ БЛОК - 227-230
     for (int i = 0; i < 4; i++) {
-      stack.add(Positioned(top: 150 + 50.0 * i, left: 205, child: _buildToggleButton(24 - i)));
+      stack.add(Positioned(top: 160 + 50.0 * i, left: 205, child: _buildToggleButton(24 - i)));
     }
     
     // 6. ЦЕНТРАЛЬНЫЙ БЛОК - 222-226 (заблокированные)
@@ -496,13 +496,13 @@ class _TeacherPageState extends State<TeacherPage> {
     //}
 
     // 7. КНОПКА ВЫЗОВ
-    stack.add(Positioned(top: 430, left: 10, child: _buildCallButton()));
+    stack.add(Positioned(top: 440, left: 10, child: _buildCallButton()));
 
    // 8. ПОЛЕ ВВОДА И ВЫБОРА ПРИЧИНЫ
-    stack.add(Positioned(top: 650, left: 10, child: _buildCombinedReasonField()));
+    stack.add(Positioned(top: 660, left: 10, child: _buildCombinedReasonField()));
 
     Container baseLayout = Container(
-      width: 340, height: 740, color: Colors.transparent,
+      width: 340, height: 750, color: Colors.transparent,
       child: Stack(children: stack),
     );
 
@@ -510,43 +510,37 @@ class _TeacherPageState extends State<TeacherPage> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
-                      child: baseLayout,
-                    ),
-                  ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 40.0),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  child: baseLayout,
                 ),
-              ],
+              ),
             ),
           ),
-          // Кнопки в правом верхнем углу
-         Positioned(
+          
+          // 2. Кнопки в правом верхнем углу
+          Positioned(
             top: 8,
             right: 8,
             child: SafeArea(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Новая кнопка "Мои вызовы"
                   IconButton(
                     icon: const Icon(Icons.assignment, color: Color(0xFF624895)),
                     tooltip: 'Мои вызовы',
                     onPressed: _showActiveCalls,
                   ),
-                  // Кнопка "История"
                   IconButton(
                     icon: const Icon(Icons.history, color: Color(0xFF624895)),
                     tooltip: 'История вызовов',
                     onPressed: _showHistory,
                   ),
-                  // Кнопка "Помощь"
                   IconButton(
                     icon: const Icon(Icons.help_outline, color: Color(0xFF624895)),
                     tooltip: 'Как это работает',
